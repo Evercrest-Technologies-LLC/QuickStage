@@ -147,7 +147,7 @@ final class UndoHistory {
         for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular { if let id = app.bundleIdentifier { regular.insert(id) } }
         func on(_ name: Notification.Name, _ block: @escaping @MainActor (NSRunningApplication?) -> Void) {
             center.addObserver(forName: name, object: nil, queue: .main) { n in
-                nonisolated(unsafe) let app = n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                let app = n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
                 MainActor.assumeIsolated { block(app) }
             }
         }

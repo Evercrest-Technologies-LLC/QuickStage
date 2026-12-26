@@ -45,8 +45,8 @@ final class IslandState {
     var notchWidth: CGFloat = 190
     var bar: CGFloat = 34
 
-    static let width: CGFloat = 300
-    static let ear: CGFloat = 10
+    nonisolated static let width: CGFloat = 300
+    nonisolated static let ear: CGFloat = 10
     static var spring: Animation {
         NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? .easeOut(duration: 0.12) : .timingCurve(0.32, 0.72, 0, 1, duration: 0.42)
     }

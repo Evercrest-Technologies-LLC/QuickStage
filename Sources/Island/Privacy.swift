@@ -66,8 +66,8 @@ final class PrivacyGuard {
     }
 
     private static var cameraOn: Bool {
-        func address(_ selector: Int, _ scope: Int, _ element: UInt32) -> CMIOObjectPropertyAddress {
-            CMIOObjectPropertyAddress(mSelector: CMIOObjectPropertySelector(selector), mScope: CMIOObjectPropertyScope(scope), mElement: element)
+        func address(_ selector: Int, _ scope: Int, _ element: Int) -> CMIOObjectPropertyAddress {
+            CMIOObjectPropertyAddress(mSelector: CMIOObjectPropertySelector(selector), mScope: CMIOObjectPropertyScope(scope), mElement: CMIOObjectPropertyElement(element))
         }
         var a = address(kCMIOHardwarePropertyDevices, kCMIOObjectPropertyScopeGlobal, 0), size: UInt32 = 0, used: UInt32 = 0
         let system = CMIOObjectID(kCMIOObjectSystemObject)
