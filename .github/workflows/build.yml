@@ -1,0 +1,58 @@
+name: Build
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: scripts/build.sh
+      - run: swift test
+      - name: Check it opens and stays open
+        run: |
+          source app.env
+          open "build/$APP_NAME.app"
+          sleep 6
+          pgrep -x "$APP_NAME"
+          pkill -x "$APP_NAME"
+      - run: scripts/shots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: build/shots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: build/*.zip
+
+  release:
+    # A new version number in app.env, once it is on main, becomes a release.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app
+          path: app
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source app.env
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION is already out."; exit 0; fi
+          gh release create "v$VERSION" "app/$APP_NAME.zip" --target "$GITHUB_SHA" --title "$APP_NAME $VERSION" --generate-notes
