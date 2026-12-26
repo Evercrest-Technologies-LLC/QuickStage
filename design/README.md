@@ -23,12 +23,22 @@ A Mac app that turns the notch into a small island. This folder holds the mockup
 - Switching to a shorter page does not count as leaving.
 - Alerts are not closed by the pointer. They leave after 6 seconds, except an alarm.
 
+## How the clipboard works
+
+- Every ⌘C is added to the history with its time and the app it came from. The newest copy is what ⌘V pastes.
+- Clicking an older item makes that the next paste. It does not add a new entry, change its time or move it in the list.
+- The next ⌘C takes over. The older items stay in the list.
+- "Ready to paste" at the top always shows what ⌘V will paste.
+- Search covers the text, the kind (link, photo, file, color), the app, the time and the day.
+- Pinned items stay at the top.
+- For the app: skip anything a password manager marks as private, and keep the history on this Mac only.
+
 ## Features
 
 Pages, in this order:
 
 1. Playing: anything playing, not just music. Art, skip, scrub, volume
-2. Clipboard history: search, pin, paste
+2. Clipboard: everything copied in the last day, with search, times and pins
 3. Undo: reopen a closed app, bring back a moved or deleted file
 4. Battery: Mac and AirPods rings, connect and disconnect
 5. Settings
@@ -58,4 +68,4 @@ From Jeff's own apps: one accent used sparingly, thin lines between rows, a soft
 
 ## Current sizes
 
-300 wide. Closed 256 x 34, playing 212 tall, clipboard 246, undo 130 to 256, battery 242, settings 218 to 282, alerts 316 x 82. The camera covers about 190 x 34 at the top center, so nothing can sit there.
+300 wide. Closed 256 x 34, playing 212 tall, clipboard up to 336, undo 130 to 256, battery 242, settings 218 to 282, alerts 316 x 82. The camera covers about 190 x 34 at the top center, so nothing can sit there.
