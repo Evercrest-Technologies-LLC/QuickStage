@@ -27,6 +27,11 @@ jobs:
           pkill -x "$APP_NAME"
       - run: scripts/shots.sh
         if: ${{ !cancelled() }}
+      - name: Picture sheets
+        if: ${{ !cancelled() }}
+        run: |
+          swift scripts/sheet.swift
+          for f in build/sheets/*.jpg; do echo "SHEET $f"; base64 -i "$f" | fold -w 4000 | sed 's/^/B64 /'; done
       - uses: actions/upload-artifact@v6
         if: always()
         with:
