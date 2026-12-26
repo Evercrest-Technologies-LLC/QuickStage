@@ -24,6 +24,11 @@ jobs:
           killall cfprefsd || true
       - run: scripts/shots.sh
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+      - run: scripts/full-screen.sh
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+      - name: Sheet
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: for f in build/shots/full-*.png; do sips -s format jpeg -s formatOptions 70 -c 420 1000 --cropOffset 0 0 "$f" --out x.jpg >/dev/null; sips -g pixelWidth "$f"; sips -s format jpeg -s formatOptions 60 -Z 1100 "$f" --out x.jpg >/dev/null; echo "SHEET $f"; base64 -i x.jpg | fold -w 4000 | sed 's/^/B64 /'; done
       - name: Check it opens and stays open
         run: |
           source app.env

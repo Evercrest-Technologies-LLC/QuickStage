@@ -136,7 +136,7 @@ final class UndoTests: XCTestCase {
 @MainActor
 final class HoverTests: XCTestCase {
     private var at = NSPoint.zero, down = false
-    private func wait(_ s: Double) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
+    fileprivate func wait(_ s: Double) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
 
     func testHoverOpensAndLeavingCloses() throws {
         _ = NSApplication.shared
@@ -172,6 +172,51 @@ final class HoverTests: XCTestCase {
         XCTAssertEqual(s.mode, .alert, "the pointer does not dismiss an alarm")
         s.show(IslandAlert(title: "Charging", detail: "", symbol: "bolt"))
         XCTAssertEqual(s.alert?.title, "Alarm", "and nothing else replaces it")
+    }
+}
+
+extension HoverTests {
+    func testFullScreen() {
+        _ = NSApplication.shared
+        let c = IslandController(), s = IslandState.shared, p = Prefs.shared
+        s.close(); s.page = .playing
+        var at = NSPoint(x: c.panel.frame.midX, y: 100)
+        c.pointer = { at }; c.pressed = { false }
+        wait(1.4)
+        defer { p.fullScreen = false; s.close(); c.fullScreen = false; c.panel.orderOut(nil) }
+        let top = c.panel.frame.maxY
+        func go(_ x: CGFloat, _ y: CGFloat) { at = NSPoint(x: x, y: y); c.pointerMoved() }
+
+        p.fullScreen = false; c.fullScreen = true
+        XCTAssertFalse(c.visible, "off: it leaves in full screen")
+        go(at.x, top - 12); wait(0.25)
+        XCTAssertFalse(c.visible); XCTAssertEqual(s.mode, .closed, "using the app near the top does not bring it out")
+        go(c.panel.frame.minX - 60, top - 1)
+        XCTAssertTrue(c.visible, "reaching the very top does")
+        go(c.panel.frame.midX, top - 1); wait(0.3)
+        XCTAssertEqual(s.mode, .page, "and resting on it opens it")
+        go(at.x, 100); wait(0.6)
+        XCTAssertEqual(s.mode, .closed); XCTAssertFalse(c.visible, "leaving puts it away")
+        s.show(IslandAlert(title: "Text copied", detail: "", symbol: "doc"))
+        XCTAssertFalse(c.visible)
+        s.show(IslandAlert(title: "Alarm", detail: "", symbol: "alarm", stays: true))
+        XCTAssertTrue(c.visible, "an alarm still shows")
+        s.close(); wait(0.2)
+        XCTAssertFalse(c.visible)
+
+        p.fullScreen = true
+        XCTAssertTrue(c.visible, "on: it stays")
+        p.fullScreen = false
+        XCTAssertFalse(c.visible)
+        c.fullScreen = false
+        XCTAssertTrue(c.visible, "back on the desktop it is always there")
+    }
+
+    func testReadsTheDisplaysCurrentSpace() {
+        let list: [[String: Any]] = [["Display Identifier": "A", "Current Space": ["type": 0]], ["Display Identifier": "B", "Current Space": ["type": 4]]]
+        XCTAssertFalse(FullScreen.isFull(list, display: "A")); XCTAssertTrue(FullScreen.isFull(list, display: "B"))
+        XCTAssertTrue(FullScreen.isFull([["Display Identifier": "Main", "Current Space": ["type": 4]]], display: "A"))
+        XCTAssertFalse(FullScreen.isFull([], display: nil))
     }
 }
 

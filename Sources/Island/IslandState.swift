@@ -84,6 +84,7 @@ final class IslandState {
         if page == .playing { Media.shared.refresh() }
         if page == .battery { Batteries.shared.refresh() }
         withAnimation(Self.spring) { self.page = page; mode = .page; alert = nil }
+        IslandController.shared?.updateVisible()
     }
 
     func close() {
@@ -97,9 +98,12 @@ final class IslandState {
     /// An open page is never interrupted, unless the alert needs an answer.
     func show(_ alert: IslandAlert) {
         guard mode != .page || alert.stays else { return }
+        // A hidden island stays hidden in full screen, except for an alarm.
+        guard IslandController.shared?.concealed != true || alert.stays else { return }
         guard self.alert?.stays != true || alert.stays else { return }
         leaveWork?.cancel()
         withAnimation(Self.spring) { self.alert = alert; mode = .alert }
+        IslandController.shared?.updateVisible()
         guard !alert.stays else { return }
         let work = DispatchWorkItem { MainActor.assumeIsolated { if IslandState.shared.mode == .alert { IslandState.shared.close() } } }
         leaveWork = work
