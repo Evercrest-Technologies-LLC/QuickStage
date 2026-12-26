@@ -25,6 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Opening the app again, from Spotlight or Finder, opens the island.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         IslandState.shared.open(.settings)
+        // The pointer is somewhere else, so give it time to get here.
+        IslandController.shared?.closeSoon(after: 6)
         return false
     }
 

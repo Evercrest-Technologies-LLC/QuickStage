@@ -2,14 +2,14 @@
 
 Turns the notch on your Mac into a small glass island. Rest the pointer on it to open it, and move away to close it.
 
-![QuickStage open on the Clipboard page](docs/clipboard.png)
+![The Playing, Clipboard and Battery pages](docs/pages.png)
 
 ## Install
 
 Paste this into Terminal:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Evercrest-Technologies-LLC/QuickStage/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Evercrest-Technologies-LLC/Evercrest-Island/main/install.sh | bash
 ```
 
 It downloads the newest release, puts QuickStage in Applications and opens it. Run it again any time to update. You can [read the script](install.sh) first.

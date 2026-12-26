@@ -9,7 +9,11 @@ import SwiftUI
 
 struct UndoItem: Identifiable, Codable, Equatable {
     enum Kind: String, Codable { case quit = "Quit", move = "Moved", rename = "Renamed", trash = "Trashed" }
-    struct Move: Codable, Hashable { var from: String, to: String }
+    struct Move: Codable, Hashable {
+        var from: String, to: String
+        /// The file's own number, so another file that later takes its place is never moved instead.
+        var file: UInt64?
+    }
     var id = UUID()
     var kind: Kind
     var name: String
@@ -36,7 +40,7 @@ struct MoveFinder {
         guard let old = waiting.removeValue(forKey: id), old.path != path else { waiting[id] = (path, now); return nil }
         // Coming out of the Trash is itself an undo.
         guard !inTrash(old.path), isPersonal(old.path), isPersonal(path) else { return nil }
-        return UndoItem.Move(from: old.path, to: path)
+        return UndoItem.Move(from: old.path, to: path, file: id)
     }
 
     func inTrash(_ path: String) -> Bool { path.hasPrefix(home + "/.Trash/") }
@@ -71,6 +75,7 @@ enum PutBack {
         // Changing only capitals looks taken on most Macs, because it is the same file.
         guard m.from.lowercased() == m.to.lowercased() || !fm.fileExists(atPath: m.from) else { return .taken }
         guard fm.fileExists(atPath: (m.from as NSString).deletingLastPathComponent) else { return .noFolder }
+        if let file = m.file, let now = (try? fm.attributesOfItem(atPath: m.to))?[.systemFileNumber] as? NSNumber, now.uint64Value != file { return .gone }
         // Just try. macOS can refuse to say what is in the Trash and still allow the move.
         do { try fm.moveItem(atPath: m.to, toPath: m.from); return nil }
         catch CocoaError.fileNoSuchFile, CocoaError.fileReadNoSuchFile { return .gone }
@@ -223,7 +228,7 @@ final class UndoHistory {
     }
 
     private func moved(_ found: [UndoItem.Move]) {
-        let new = found.filter { mine.remove($0) == nil }
+        let new = found.filter { mine.remove(.init(from: $0.from, to: $0.to)) == nil }
         // Only what happens in Finder counts. Other apps rename files constantly while saving.
         let inFinder = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder" || Date().timeIntervalSince(finderLeft) < 1.5
         guard recording, inFinder, !new.isEmpty else { return }

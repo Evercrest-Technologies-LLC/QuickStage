@@ -159,7 +159,7 @@ final class IslandController {
         closeSoon()
     }
 
-    private func closeSoon() {
+    func closeSoon(after delay: Double = closeDelay) {
         let work = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, !self.inside, !self.holdOpen, self.state.mode == .page else { return }
@@ -167,7 +167,7 @@ final class IslandController {
             }
         }
         closeWork?.cancel(); closeWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.closeDelay, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
     /// Our own window gets the events while the pointer is over it, so look now and then as well.

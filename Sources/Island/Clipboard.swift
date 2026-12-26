@@ -164,6 +164,7 @@ final class ClipboardHistory {
 
     /// Makes an older item the next paste. Nothing else about the history changes.
     func use(_ clip: Clip) {
+        guard !hidden else { return }
         if !Demo.on {
             board.clearContents()
             switch clip.kind {
@@ -226,12 +227,21 @@ final class ClipboardHistory {
         return t
     }
 
+    /// Clears the time when it runs out, so an open page locks too.
+    func stayUnlocked(for seconds: Double) {
+        let until = Date().addingTimeInterval(seconds)
+        withAnimation(IslandState.spring) { unlockedUntil = until }
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            MainActor.assumeIsolated { if let self, self.unlockedUntil == until { withAnimation(IslandState.spring) { self.unlockedUntil = nil } } }
+        }
+    }
+
     func unlock() {
         let context = LAContext()
         IslandController.shared?.holdOpen = true
         context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "show your clipboard history") { ok, _ in
             Task { @MainActor in
-                if ok { withAnimation(IslandState.spring) { ClipboardHistory.shared.unlockedUntil = Date().addingTimeInterval(300) } }
+                if ok { ClipboardHistory.shared.stayUnlocked(for: 300) }
                 IslandController.shared?.sheetEnded()
             }
         }

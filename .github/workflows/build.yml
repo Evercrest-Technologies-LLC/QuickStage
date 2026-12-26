@@ -20,16 +20,10 @@ jobs:
       - run: swift test
       - name: Turn transparency and motion on
         run: |
-          defaults read com.apple.universalaccess || true
           for k in reduceTransparency reduceMotion; do defaults write com.apple.universalaccess $k -bool false || sudo defaults write com.apple.universalaccess $k -bool false || true; done
           killall cfprefsd || true
       - run: scripts/shots.sh
-        if: ${{ !cancelled() }}
-      - name: Picture sheets
-        if: ${{ !cancelled() }}
-        run: |
-          swift scripts/sheet.swift
-          for f in build/sheets/*.jpg; do echo "SHEET $f"; base64 -i "$f" | fold -w 4000 | sed 's/^/B64 /'; done
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
       - name: Check it opens and stays open
         run: |
           source app.env

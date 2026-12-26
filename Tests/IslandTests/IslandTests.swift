@@ -72,6 +72,21 @@ final class ClipboardTests: XCTestCase {
         XCTAssertEqual(Clip.kind(of: "see https://example.com"), .text)
     }
 
+    func testLockComesBackByItself() {
+        let (board, h) = make()
+        copy("one", board, h)
+        Prefs.shared.lock = true
+        defer { Prefs.shared.lock = false }
+        XCTAssertTrue(h.hidden)
+        h.stayUnlocked(for: 0.2)
+        XCTAssertFalse(h.hidden)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        XCTAssertTrue(h.hidden); XCTAssertNil(h.unlockedUntil)
+        board.clearContents()
+        h.use(h.clips[0])
+        XCTAssertNil(board.string(forType: .string), "nothing can be picked while it is locked")
+    }
+
     func testPinsStayOnTop() throws {
         let (board, h) = make()
         for t in ["one", "two"] { copy(t, board, h) }
@@ -109,6 +124,12 @@ final class UndoTests: XCTestCase {
         XCTAssertNil(PutBack.run(m))
         XCTAssertEqual(try String(contentsOfFile: a, encoding: .utf8), "moved")
         XCTAssertEqual(PutBack.run(m), .taken)
+
+        // A different file now sits where the moved one was.
+        try fm.removeItem(atPath: a)
+        try "other".write(toFile: b, atomically: true, encoding: .utf8)
+        XCTAssertEqual(PutBack.run(UndoItem.Move(from: a, to: b, file: 1)), .gone)
+        XCTAssertFalse(fm.fileExists(atPath: a))
     }
 }
 
