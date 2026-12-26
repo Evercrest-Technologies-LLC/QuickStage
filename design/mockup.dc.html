@@ -8,51 +8,82 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
 body{margin:0}
-button,input{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
 button{border:0;background:none;padding:0;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:2px solid #a9cdea;outline-offset:2px}
-.isle{transition:width .28s cubic-bezier(.2,.7,.2,1),height .28s cubic-bezier(.2,.7,.2,1),border-radius .3s}
-.in{animation:in .3s ease-out}
-@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+button:focus-visible,input:focus-visible{outline:3px solid #6cb8ff;outline-offset:1px}
+.isle{transition:width .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1)}
+.layer,.clip{position:absolute;inset:0;border-radius:inherit}
+.layer{pointer-events:none}
+.clip{overflow:hidden}
+.glass{-webkit-backdrop-filter:blur(28px) saturate(1.9) brightness(.52);backdrop-filter:blur(28px) saturate(1.9) brightness(.52)}
+.tint{background:linear-gradient(#000 0,#000 28px,rgba(6,7,10,.68) 48px,rgba(18,20,26,.42) 82px,rgba(22,24,30,.36))}
+.tint.note{background:linear-gradient(#000 0,#000 25px,rgba(8,9,12,.5) 42px,rgba(20,22,28,.36) 62px,rgba(24,26,32,.34))}
+.lens{padding:7px;-webkit-backdrop-filter:blur(3px) saturate(1.8) brightness(1.12);backdrop-filter:blur(3px) saturate(1.8) brightness(1.12);opacity:.5}
+.lens,.rim{-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.rim{padding:1px;clip-path:inset(36px 0 0);background:linear-gradient(160deg,rgba(255,255,255,0) 22%,rgba(255,255,255,.22) 60%,rgba(255,255,255,.75)),linear-gradient(rgba(255,255,255,0) 40px,rgba(255,255,255,.3))}
+.black{background:#000;transition:opacity .32s ease}
+.shade{box-shadow:0 18px 44px rgba(0,0,0,.3),0 3px 10px rgba(0,0,0,.18);transition:opacity .32s ease}
+.ear{position:absolute;top:0;width:10px;height:10px}
+.in{animation:in .34s cubic-bezier(.32,.72,0,1)}
+@keyframes in{from{opacity:0;transform:scale(.97);filter:blur(5px)}}
 .isle span{white-space:pre;overflow:hidden;text-overflow:ellipsis}
 .glow{transition:opacity .7s}
-.try{min-height:44px;padding:0 16px;border-radius:8px;background:#fffdfa;color:#1c1a17;border:1px solid #b3a998;font-weight:500}
-.try:hover{background:#f1ede6;border-color:#1c1a17}
-.row:hover{background:#1c1a17}
-#clip-search:focus{outline:none}#clip-search::placeholder{color:#b8b0a4;opacity:1}
-input[type=range]{-webkit-appearance:none;appearance:none;height:14px;margin:0;background:none;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p),#45403a var(--p))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;margin-top:-3px;border-radius:50%;background:#fff}
-@media (prefers-reduced-motion:reduce){.isle,.isle span{white-space:pre;overflow:hidden;text-overflow:ellipsis}
-.glow{transition:none}.in{animation:none}}
+.wave{display:flex;align-items:center;gap:2px;height:16px;flex:none}
+.wave i{width:2.5px;height:100%;border-radius:2px;background:currentColor;transform:scaleY(.35);animation:wave 1s ease-in-out infinite alternate;animation-play-state:inherit}
+.wave i:nth-child(2){animation-duration:.7s;animation-delay:-.5s}.wave i:nth-child(3){animation-duration:.85s;animation-delay:-.2s}.wave i:nth-child(4){animation-duration:.62s;animation-delay:-.35s}.wave i:nth-child(5){animation-duration:.95s;animation-delay:-.7s}
+@keyframes wave{to{transform:scaleY(1)}}
+.key{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;transition:background .15s,transform .15s}
+.key:hover{background:rgba(255,255,255,.14)}.key:active{transform:scale(.9)}
+.cap{height:30px;padding:0 13px;border-radius:15px;font-weight:600;flex:none}
+.mini{height:24px;padding:0 11px;border-radius:12px;font-size:12px;background:rgba(255,255,255,.18)}.mini:hover{background:rgba(255,255,255,.28)}
+.cap:active{transform:scale(.96)}
+.tab{flex:1;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.tab[aria-pressed=true]{background:rgba(255,255,255,.2);color:#fff}
+.box{border-radius:14px;background:rgba(255,255,255,.09);overflow:hidden}
+.line+.line{box-shadow:inset 0 .5px rgba(255,255,255,.16)}
+.hov:hover{background:rgba(255,255,255,.1)}
+.sw{flex:none;width:38px;height:20px;padding:2px;box-sizing:border-box;border-radius:10px;display:flex;transition:background .2s}
+.sw b{width:22px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .24s cubic-bezier(.32,.72,0,1)}
+#clip-search::placeholder{color:rgba(255,255,255,.72);opacity:1}#clip-search:focus-visible{outline-offset:-2px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:16px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.26) var(--p));transition:height .15s}
+input[type=range]:hover::-webkit-slider-runnable-track{height:8px;border-radius:4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:5px;opacity:0}
+.try{min-height:44px;padding:0 18px;border-radius:22px;background:#fff;color:#1d1d1f;font-weight:500;box-shadow:0 0 0 .5px rgba(0,0,0,.16)}
+.try:hover{background:#e8e8ed}
+@media (prefers-reduced-motion:reduce){.isle,.glow,.black,.shade,.sw b{transition:none}.in,.wave i{animation:none}.wave i{transform:scaleY(.7)}}
+@media (prefers-reduced-transparency:reduce){.glass,.lens{-webkit-backdrop-filter:none;backdrop-filter:none}.tint{background:#1c1c1f}}
 </style>
 </helmet>
-<div style="min-height: 100vh; display: flex; flex-direction: column; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.4; background: #faf8f5; color: #1c1a17">
+<div style="min-height: 100vh; display: flex; flex-direction: column; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.4; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; background: #f5f5f7; color: #1d1d1f">
 
-<div style="position: relative; flex: 1 0 400px; overflow: hidden; background: #8fb0c6">
-<svg aria-hidden="true" viewBox="0 0 1280 600" preserveAspectRatio="xMidYMax slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
-<rect width="1280" height="600" fill="#9dbbce"></rect>
-<path d="M0 430 L190 300 L330 390 L520 230 L700 380 L900 250 L1080 370 L1280 270 V600 H0Z" fill="#7d9fb7"></path>
-<path d="M300 600 L640 190 L980 600Z" fill="#46708f"></path><path d="M640 190 L980 600 H700 L610 420 L680 330Z" fill="#2f5675"></path>
-<path d="M640 190 L716 282 L672 300 L640 268 L598 306 L556 291Z" fill="#eef4f8"></path>
-<path d="M0 600 V520 L240 400 L520 600Z" fill="#1c405f"></path><path d="M760 600 L1060 410 L1280 530 V600Z" fill="#1c405f"></path>
+<div style="position: relative; flex: 1 0 400px; overflow: hidden; background: {{sky2}}">
+<svg aria-hidden="true" viewBox="0 0 1280 600" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{sky1}}"></stop><stop offset="1" stop-color="{{sky2}}"></stop></linearGradient>
+<linearGradient id="wa" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="{{wa1}}"></stop><stop offset="1" stop-color="{{wa2}}"></stop></linearGradient>
+<linearGradient id="wb" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="{{wb1}}"></stop><stop offset="1" stop-color="{{wb2}}"></stop></linearGradient>
+</defs>
+<rect width="1280" height="600" fill="url(#sky)"></rect>
+<path d="M0 210 C260 60 430 60 640 170 S1060 330 1280 120 V600 H0Z" fill="url(#wa)" fill-opacity=".85"></path>
+<path d="M0 360 C220 250 420 180 640 270 S1040 420 1280 240 V600 H0Z" fill="url(#wb)" fill-opacity=".9"></path>
+<path d="M0 480 C300 340 520 400 720 450 S1100 500 1280 390 V600 H0Z" fill="url(#wa)" fill-opacity=".8"></path>
 </svg>
 
-<div class="glow" aria-hidden="true" style="position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: {{glowOn}}; box-shadow: inset 0 0 0 3px {{glow}}, inset 0 0 70px 8px {{glow}}"></div>
+<div class="glow" aria-hidden="true" style="position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: {{glowOn}}; box-shadow: inset 0 0 0 2px {{glow}}, inset 0 0 60px 6px {{glow}}"></div>
 
-<div style="position: absolute; top: 0; left: 0; right: 0; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 13px; font-weight: 500; color: #10293e">
-<span>Finder</span><span>{{menuRight}}</span>
+<div style="position: absolute; top: 0; left: 0; right: 0; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 13px; font-weight: 600; color: {{menuInk}}">
+<span>Finder</span><span style="font-weight: 500; white-space: pre">{{menuRight}}</span>
 </div>
 
 <div style="position: absolute; right: 20px; bottom: 24px; display: flex; flex-direction: column; gap: 14px">
-<sc-for list="{{desk}}" as="f" hint-placeholder-count="3">
-<button draggable="true" onDragStart="{{f.drag}}" onClick="{{f.park}}" aria-label="{{f.parkLabel}}" style="width: 92px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #fff">
-<span style="width: 40px; height: 50px; border-radius: 4px; background: #fff; color: #1c405f; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; box-sizing: border-box; font-size: 11px; font-weight: 600">{{f.ext}}</span>
-<span style="padding: 1px 6px; border-radius: 4px; background: #10293e">{{f.name}}</span>
-</button>
+<sc-for list="{{desk}}" as="f" hint-placeholder-count="2">
+<div style="width: 92px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #fff">
+<span style="width: 42px; height: 52px; border-radius: 6px 14px 6px 6px; background: #fff; color: #6e6e73; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px; box-sizing: border-box; font-size: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.22)">{{f.ext}}</span>
+<span style="padding: 1px 6px; border-radius: 5px; background: rgba(0,0,0,.62)">{{f.name}}</span>
+</div>
 </sc-for>
 </div>
 
@@ -60,106 +91,139 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height
 <button aria-label="Close the island" onClick="{{close}}" style="position: absolute; inset: 0; z-index: 2; cursor: default"></button>
 </sc-if>
 
-<div class="isle" onDragOver="{{over}}" onDrop="{{drop}}" style="position: absolute; z-index: 5; top: 0; left: 50%; transform: translateX(-50%); width: {{w}}; height: {{h}}; max-width: calc(100% - 16px); background: #000; color: #faf8f5; border-radius: 0 0 {{r}} {{r}}; overflow: hidden; font-size: 13px; line-height: 1.2">
+<div class="isle" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}" style="position: absolute; z-index: 5; top: 0; left: 50%; transform: translateX(-50%); width: {{w}}; height: {{h}}; max-width: calc(100% - 28px); color: #fff; border-radius: 0 0 {{r}} {{r}}; font-size: 13px; line-height: 1.25">
+<div aria-hidden="true" style="position: absolute; top: 0; left: 0; right: 0; height: {{pad}}"></div>
+<div class="layer shade" style="opacity: {{glassOn}}"></div>
+<div class="layer glass"></div>
+<div class="layer tint {{noteTint}}"></div>
+<div class="layer lens"></div>
+<div class="layer rim"></div>
+<div class="layer black" style="opacity: {{blackOn}}"></div>
+<span class="ear" aria-hidden="true" style="left: -10px; background: radial-gradient(circle at 0 100%, transparent 9.5px, #000 10px)"></span>
+<span class="ear" aria-hidden="true" style="right: -10px; background: radial-gradient(circle at 100% 100%, transparent 9.5px, #000 10px)"></span>
+<div class="clip" onMouseEnter="{{inside}}">
 
 <sc-if value="{{isRest}}" hint-placeholder-val="{{true}}">
-<button aria-label="Open the island" onClick="{{openBest}}" style="width: 100%; height: 34px; padding: 0 9px; display: flex; align-items: center; justify-content: space-between; font-weight: 600">
-<sc-if value="{{restRide}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a9cdea" stroke-width="2" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2M9 17h6"></path><circle cx="7" cy="17" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg><span>4m</span></sc-if>
-<sc-if value="{{restMusic}}" hint-placeholder-val="{{true}}"><span style="width: 18px; height: 18px; border-radius: 4px; background: {{art}}"></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a9cdea" stroke-width="2" stroke-linecap="round"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"></path></svg></sc-if>
+<button aria-label="Open the island" onClick="{{openBest}}" style="width: 100%; height: 34px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums">
+<sc-if value="{{restRide}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2M9 17h6"></path><circle cx="7" cy="17" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg><span>4m</span></sc-if>
+<sc-if value="{{restMusic}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 64 64" style="border-radius: 5px; flex: none; background: {{art}}"><circle cx="44" cy="20" r="9" fill="#fff" fill-opacity=".95"></circle><path d="M0 64 L24 26 L48 64Z" fill="#000" fill-opacity=".42"></path><path d="M26 64 L46 40 L64 62 V64Z" fill="#000" fill-opacity=".26"></path></svg><span class="wave" aria-hidden="true" style="color: {{artLight}}; animation-play-state: {{waveRun}}"><i></i><i></i><i></i><i></i><i></i></span></sc-if>
 <sc-if value="{{restClock}}" hint-placeholder-val="{{false}}"><span></span><span>10:22</span></sc-if>
 </button>
 </sc-if>
 
 <sc-if value="{{isNote}}" hint-placeholder-val="{{false}}">
 <div class="in" role="status">
-<div style="height: 34px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font-weight: 600">
-<sc-if value="{{noteIcon}}" hint-placeholder-val="{{false}}"><svg role="img" aria-label="{{noteTitle}}" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{noteColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{noteIcon}}"></path></svg><span style="color: {{noteColor}}">{{noteBig}}</span></sc-if>
+<div style="height: 34px"></div>
+<div style="height: 48px; padding: 0 12px 6px; display: flex; align-items: center; gap: 10px">
+<span style="width: 36px; height: 36px; flex: none; border-radius: 50%; background: {{noteFill}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{noteIcon}}"></path></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 600">{{noteTitle}}</span><span style="font-size: 12px; color: rgba(255,255,255,.82); font-variant-numeric: tabular-nums">{{noteSub}}</span></div>
+<sc-if value="{{noteB}}" hint-placeholder-val="{{false}}"><button class="cap" onClick="{{closeNote}}" style="background: rgba(255,255,255,.2)">{{noteB}}</button></sc-if>
+<sc-if value="{{noteA}}" hint-placeholder-val="{{false}}"><button class="cap" onClick="{{noteAct}}" style="background: {{noteBtn}}; color: {{noteBtnInk}}">{{noteA}}</button></sc-if>
+<sc-if value="{{noteBig}}" hint-placeholder-val="{{false}}"><span style="flex: none; padding-right: 4px; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{noteBig}}</span></sc-if>
 </div>
-<sc-if value="{{noteRow}}" hint-placeholder-val="{{false}}">
-<div style="height: 34px; padding: 0 9px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600">
-<span style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; line-height: 1.1; font-variant-numeric: lining-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 19px">{{noteTitle}}</span>
-<div style="display: flex; gap: 5px; flex: none">
-<sc-if value="{{noteB}}" hint-placeholder-val="{{false}}"><button onClick="{{closeNote}}" style="height: 28px; padding: 0 10px; border-radius: 7px; background: #2b2824">{{noteB}}</button></sc-if>
-<sc-if value="{{noteA}}" hint-placeholder-val="{{false}}"><button onClick="{{noteAct}}" style="height: 28px; padding: 0 12px; border-radius: 7px; background: #a9cdea; color: #0b1f30">{{noteA}}</button></sc-if>
-<sc-if value="{{noteSub}}" hint-placeholder-val="{{false}}"><span style="padding-right: 5px; color: #b8b0a4; font-weight: 500">{{noteSub}}</span></sc-if>
-</div>
-</div>
-</sc-if>
 </div>
 </sc-if>
 
 <sc-if value="{{isPage}}" hint-placeholder-val="{{false}}">
-<div style="height: 34px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; color: #b8b0a4; font-variant-numeric: tabular-nums"><span>{{earL}}</span><span>{{earR}}</span></div>
-<div style="position: absolute; left: 14px; right: 14px; bottom: 4px; height: 30px; display: flex; justify-content: space-between">
+<div class="in" style="position: absolute; left: 8px; right: 8px; bottom: 8px; height: 34px; padding: 3px; box-sizing: border-box; border-radius: 17px; display: flex; gap: 2px; background: rgba(255,255,255,.1); box-shadow: inset 0 .5px rgba(255,255,255,.28), inset 0 -.5px rgba(255,255,255,.12)">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
-<button aria-label="{{t.name}}" title="{{t.name}}" aria-pressed="{{t.on}}" onClick="{{t.go}}" style="width: 40px; height: 30px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg></button>
+<button class="tab" aria-label="{{t.name}}" title="{{t.name}}" aria-pressed="{{t.on}}" onClick="{{t.go}}" style="color: rgba(255,255,255,.8)"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg></button>
 </sc-for>
 </div>
 </sc-if>
 
 <sc-if value="{{isMusic}}" hint-placeholder-val="{{false}}">
-<div class="in" style="padding: 2px 14px 0">
+<div class="in" style="padding: 36px 16px 0">
 <div style="display: flex; align-items: center; gap: 11px">
-<svg role="img" aria-label="Album art" width="44" height="44" viewBox="0 0 64 64" style="border-radius: 6px; flex: none; background: {{art}}"><circle cx="44" cy="20" r="9" fill="#fff"></circle><path d="M0 64 L24 26 L48 64Z" fill="#000" fill-opacity=".5"></path><path d="M26 64 L46 40 L64 62 V64Z" fill="#000" fill-opacity=".3"></path></svg>
-<div style="flex: 1; min-width: 0"><div style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; line-height: 1.1; font-variant-numeric: lining-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 21px">{{song}}</div><div style="color: #b8b0a4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{artist}}</div></div>
+<svg aria-hidden="true" width="46" height="46" viewBox="0 0 64 64" style="border-radius: 10px; flex: none; background: {{art}}"><circle cx="44" cy="20" r="9" fill="#fff" fill-opacity=".95"></circle><path d="M0 64 L24 26 L48 64Z" fill="#000" fill-opacity=".42"></path><path d="M26 64 L46 40 L64 62 V64Z" fill="#000" fill-opacity=".26"></path></svg>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600">{{song}}</span><span style="color: rgba(255,255,255,.76)">{{artist}}</span></div>
+<span class="wave" aria-hidden="true" style="color: {{artLight}}; animation-play-state: {{waveRun}}"><i></i><i></i><i></i><i></i><i></i></span>
 </div>
-<input type="range" aria-label="Position in song" min="0" max="{{len}}" value="{{pos}}" onChange="{{scrub}}" style="display: block; width: 100%; margin-top: 8px; --p: {{posPct}}">
-<div style="height: 34px; display: flex; align-items: center; justify-content: space-between">
-<div style="display: flex; flex: none; margin-left: -7px">
-<button aria-label="Previous song" onClick="{{prev}}" style="width: 34px; height: 32px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="#faf8f5" stroke="#faf8f5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M19 20 9 12l10-8zM5 19V5"></path></svg></button>
-<button aria-label="{{playLabel}}" onClick="{{play}}" style="width: 34px; height: 32px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="#faf8f5" stroke="#faf8f5" stroke-width="2" stroke-linejoin="round"><path d="{{playPath}}"></path></svg></button>
-<button aria-label="Next song" onClick="{{next}}" style="width: 34px; height: 32px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="#faf8f5" stroke="#faf8f5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4l10 8-10 8zM19 5v14"></path></svg></button>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; height: 16px; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.82); font-variant-numeric: tabular-nums"><span style="width: 34px">{{now}}</span><input type="range" aria-label="Position" min="0" max="{{len}}" value="{{pos}}" onChange="{{scrub}}" style="flex: 1; min-width: 0; --p: {{posPct}}"><span style="width: 34px; text-align: right">{{left}}</span></div>
+<div style="height: 38px; display: flex; align-items: center; justify-content: center; gap: 18px">
+<button class="key" aria-label="Previous" onClick="{{prev}}" style="width: 36px; height: 36px"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 6v12L2.5 12zM21 6v12l-8.500-6z"></path></svg></button>
+<button class="key" aria-label="{{playLabel}}" onClick="{{play}}" style="width: 38px; height: 38px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="{{playPath}}"></path></svg></button>
+<button class="key" aria-label="Next" onClick="{{next}}" style="width: 36px; height: 36px"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 6v12l8.500-6zM3 6v12l8.500-6z"></path></svg></button>
 </div>
-<div style="display: flex; align-items: center; gap: 6px; flex: none"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b8b0a4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6"></path></svg><input type="range" aria-label="Volume" min="0" max="100" value="{{vol}}" onChange="{{setVol}}" style="width: 82px; --p: {{volPct}}"></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 18px; color: rgba(255,255,255,.82)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 5 6.5 8.7H3v6.6h3.5L11 19z"></path></svg><input type="range" aria-label="Volume" min="0" max="100" value="{{vol}}" onChange="{{setVol}}" style="flex: 1; min-width: 0; --p: {{volPct}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M9 6 5.500 9H2v6h3.500L9 18z"></path><path d="M13 9.500a4 4 0 0 1 0 5M16.500 7a8 8 0 0 1 0 10M20 4.500a12 12 0 0 1 0 15"></path></svg></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isBatt}}" hint-placeholder-val="{{false}}">
+<div class="in" style="padding: 42px 8px 0">
+<div style="display: flex; justify-content: space-around; margin-bottom: 10px">
+<sc-for list="{{rings}}" as="r" hint-placeholder-count="4">
+<div role="img" aria-label="{{r.label}}" style="width: 66px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.82)">
+<div style="position: relative; width: 50px; height: 50px">
+<svg aria-hidden="true" width="50" height="50" viewBox="0 0 50 50" fill="none" stroke-width="5" style="transform: rotate(-90deg)"><circle cx="25" cy="25" r="22" stroke="#fff" stroke-opacity=".2"></circle><circle cx="25" cy="25" r="22" stroke="{{r.color}}" stroke-linecap="round" pathLength="100" stroke-dasharray="{{r.dash}}" style="transition: stroke-dasharray .5s"></circle></svg>
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums">{{r.text}}</div>
+<sc-if value="{{r.bolt}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#30d158" stroke="#0c1a12" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="position: absolute; top: -5px; left: 18px"><path d="M13.500 2 4.500 13.500H11L10 22l9.500-12H13z"></path></svg></sc-if>
+</div><span>{{r.name}}</span></div>
+</sc-for>
+</div>
+<div class="box">
+<div class="line" style="height: 34px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between"><span>MacBook</span><span style="color: rgba(255,255,255,.82)">{{power}}</span></div>
+<div class="line" style="height: 34px; padding: 0 6px 0 12px; display: flex; align-items: center; justify-content: space-between"><span>AirPods</span><button class="cap mini" onClick="{{pair}}">{{pairText}}</button></div>
 </div>
 </div>
 </sc-if>
 
-<sc-if value="{{isShelf}}" hint-placeholder-val="{{false}}">
-<div class="in" style="padding: 2px 14px 0; height: 60px; display: flex; gap: 8px">
-<sc-if value="{{shelfEmpty}}" hint-placeholder-val="{{false}}"><div style="flex: 1; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; color: #b8b0a4; border: 1px dashed #5c574f; border-radius: 8px">Drop files here</div></sc-if>
-<sc-for list="{{shelf}}" as="f" hint-placeholder-count="2">
-<button onClick="{{f.take}}" aria-label="{{f.takeLabel}}" style="width: 85px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px"><span style="width: 29px; height: 36px; border-radius: 4px; background: #e9f0f5; color: #1c405f; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box; font-size: 10px; font-weight: 600">{{f.ext}}</span>{{f.name}}</button>
+<sc-if value="{{isUndo}}" hint-placeholder-val="{{false}}">
+<div class="in" style="padding: 38px 8px 0">
+<div class="box" style="max-height: 168px; overflow-y: auto; scrollbar-width: none">
+<sc-for list="{{undos}}" as="u" hint-placeholder-count="3">
+<div class="line" style="height: 42px; padding: 0 8px 0 10px; display: flex; align-items: center; gap: 10px">
+<span style="width: 26px; height: 26px; flex: none; border-radius: 7px; background: {{u.tile}}; color: {{u.ink}}; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700">{{u.ext}}<sc-if value="{{u.app}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b4a12" stroke-width="2.200" stroke-linecap="round"><path d="M5 9h14M5 14h14M5 19h9"></path></svg></sc-if></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">{{u.name}}</span><span style="font-size: 11px; color: rgba(255,255,255,.82)">{{u.what}}</span></div>
+<button class="cap mini" aria-label="{{u.label}}" onClick="{{u.back}}">{{u.verb}}</button>
+</div>
 </sc-for>
+<sc-if value="{{noUndos}}" hint-placeholder-val="{{false}}"><div style="height: 42px; padding: 0 12px; display: flex; align-items: center; color: rgba(255,255,255,.82)">{{noUndoText}}</div></sc-if>
+</div>
 </div>
 </sc-if>
 
 <sc-if value="{{isSet}}" hint-placeholder-val="{{false}}">
-<div class="in" style="padding: 0 7px">
-<div style="height: 28px; display: flex; align-items: center; justify-content: space-between">
-<sc-for list="{{groups}}" as="g" hint-placeholder-count="5"><button aria-pressed="{{g.on}}" onClick="{{g.go}}" style="height: 28px; padding: 0 5px; font-size: 12px; font-weight: 600; color: {{g.color}}">{{g.name}}</button></sc-for>
+<div class="in" style="padding: 36px 8px 0">
+<div style="height: 28px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="5"><button class="tab" aria-pressed="{{g.on}}" onClick="{{g.go}}" style="flex: none; height: 24px; padding: 0 7px; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.8)">{{g.name}}</button></sc-for>
 </div>
+<div class="box">
 <sc-for list="{{settings}}" as="o" hint-placeholder-count="5">
-<div style="height: 28px; padding: 0 7px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<div class="line" style="height: 32px; padding: 0 10px 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
 <span>{{o.name}}</span>
-<sc-if value="{{o.isPick}}" hint-placeholder-val="{{false}}"><button aria-label="{{o.pickLabel}}" onClick="{{o.flip}}" style="height: 22px; padding: 0 8px; border-radius: 5px; background: #2b2824; color: #a9cdea; font-weight: 600; white-space: nowrap">{{o.value}}</button></sc-if>
-<sc-if value="{{o.isSwitch}}" hint-placeholder-val="{{true}}"><button role="switch" aria-checked="{{o.value}}" aria-label="{{o.name}}" onClick="{{o.flip}}" style="flex: none; width: 32px; height: 18px; padding: 2px; box-sizing: border-box; border-radius: 6px; display: flex; justify-content: {{o.side}}; background: {{o.bg}}"><span style="width: 14px; height: 14px; border-radius: 4px; background: {{o.knob}}"></span></button></sc-if>
+<sc-if value="{{o.isPick}}" hint-placeholder-val="{{false}}"><button class="hov" aria-label="{{o.pickLabel}}" onClick="{{o.flip}}" style="flex: none; height: 24px; margin-right: -5px; padding: 0 5px; border-radius: 7px; display: flex; align-items: center; gap: 4px; color: rgba(255,255,255,.82); white-space: nowrap">{{o.value}}<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg></button></sc-if>
+<sc-if value="{{o.isSwitch}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{o.value}}" aria-label="{{o.name}}" onClick="{{o.flip}}" style="background: {{o.bg}}"><b style="transform: translateX({{o.side}})"></b></button></sc-if>
 </div>
 </sc-for>
+</div>
 </div>
 </sc-if>
 
 <sc-if value="{{isClip}}" hint-placeholder-val="{{false}}">
-<div class="in" style="padding: 0 7px">
-<input id="clip-search" type="text" aria-label="Search copied items" placeholder="Search" value="{{q}}" onChange="{{search}}" style="display: block; width: calc(100% - 14px); height: 28px; margin: 0 7px 4px; box-sizing: border-box; padding: 0 9px; border: 0; border-radius: 7px; background: #2b2824; font-size: 13px; color: #faf8f5">
+<div class="in" style="padding: 38px 8px 0">
+<div style="position: relative; margin-bottom: 6px"><span style="position: absolute; left: 10px; top: 7px; display: flex; color: rgba(255,255,255,.8); pointer-events: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg></span><input id="clip-search" type="text" aria-label="Search copied items" placeholder="Search" value="{{q}}" onChange="{{search}}" style="display: block; width: 100%; height: 28px; box-sizing: border-box; padding: 0 12px 0 30px; border: 0; border-radius: 14px; background: rgba(255,255,255,.13); color: #fff"></div>
+<div class="box">
 <sc-for list="{{clips}}" as="c" hint-placeholder-count="4">
-<div class="row" style="display: flex; align-items: center; height: 28px; border-radius: 6px">
-<button onClick="{{c.paste}}" style="flex: 1; min-width: 0; height: 28px; padding: 0 7px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.text}}</button>
-<button aria-label="{{c.pinLabel}}" onClick="{{c.pin}}" style="width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="{{c.fill}}" stroke="{{c.stroke}}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg></button>
+<div class="line hov" style="display: flex; align-items: center; height: 31px">
+<button onClick="{{c.paste}}" style="flex: 1; min-width: 0; height: 31px; padding: 0 4px 0 12px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.text}}</button>
+<button aria-label="{{c.pinLabel}}" onClick="{{c.pin}}" style="width: 32px; height: 31px; flex: none; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="{{c.fill}}" stroke="{{c.stroke}}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg></button>
 </div>
 </sc-for>
-<sc-if value="{{noClips}}" hint-placeholder-val="{{false}}"><div style="height: 28px; padding: 0 7px; display: flex; align-items: center; color: #b8b0a4">{{noClipText}}</div></sc-if>
+<sc-if value="{{noClips}}" hint-placeholder-val="{{false}}"><div style="height: 31px; padding: 0 12px; display: flex; align-items: center; color: rgba(255,255,255,.82)">{{noClipText}}</div></sc-if>
+</div>
 </div>
 </sc-if>
 </div>
 </div>
+</div>
 
-<div style="padding: 18px clamp(16px, 4vw, 48px) 18px; display: flex; flex-wrap: wrap; gap: 16px 48px">
-<div style="flex: 1 1 300px"><h1 style="margin: 0 0 12px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; line-height: 1.1; font-variant-numeric: lining-nums; font-size: 26px">You open these</h1>
+<div style="padding: 20px clamp(16px, 4vw, 48px); display: flex; flex-wrap: wrap; gap: 18px 48px">
+<div style="flex: 1 1 300px"><h1 style="margin: 0 0 12px; font-weight: 600; font-size: 19px; letter-spacing: -.02em">You open these</h1>
 <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button class="try" onClick="{{t.go}}">{{t.name}}</button></sc-for></div></div>
-<div style="flex: 2 1 480px"><h2 style="margin: 0 0 12px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; line-height: 1.1; font-variant-numeric: lining-nums; font-size: 26px">These show up, then leave</h2>
+<div style="flex: 2 1 480px"><h2 style="margin: 0 0 12px; font-weight: 600; font-size: 19px; letter-spacing: -.02em">These show up, then leave</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{events}}" as="e" hint-placeholder-count="8"><button class="try" onClick="{{e.go}}">{{e.name}}</button></sc-for></div></div>
-<p style="flex: 1 1 100%; margin: 0; font-size: 14px; color: #5c574f">Clickable mockup with sample songs and files. Click the notch to open it, click the desktop to close it.</p>
+<div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px"><button class="try" onClick="{{nextWall}}">Change wallpaper</button><p style="flex: 1 1 260px; margin: 0; font-size: 14px; color: #6e6e73">Clickable mockup with sample media and files. Rest the pointer on the notch to open it, move away to close it.</p></div>
 </div>
 </div>
 </x-dc>
@@ -167,67 +231,84 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { view: 'rest', page: 'music', playing: true, song: 0, pos: 74, vol: 60, q: '', glow: '', color: '#a9cdea', ride: false, sharing: false, group: 'General',
-      on: { login: true, display: 'Automatic', full: false, haptic: true, update: true, hover: true, swipe: true, peek: true, clock: false, battery: true, airpods: true, iphone: true, glow: true, sweep: true, clips: true, keep: '24 hours', lock: false, undo: true, share: true, mirror: true, camera: false }, note: null,
-      files: [{ name: 'Proposal', ext: 'PDF', at: 'desk' }, { name: 'Site photo', ext: 'JPG', at: 'desk' }, { name: 'Quote', ext: 'XLS', at: 'shelf' }],
+    this.state = { view: 'rest', page: 'music', playing: true, song: 0, pos: 74, vol: 60, q: '', glow: '', color: '#30d158', wall: 0, ride: false, sharing: false, pad: 0, group: 'General',
+      on: { login: true, display: 'Automatic', full: false, haptic: true, update: true, hover: true, swipe: true, peek: true, clock: false, battery: true, airpods: true, iphone: true, glow: true, clips: true, keep: '24 hours', lock: false, undo: true, share: true, mirror: true, camera: false }, note: null,
+      files: [{ name: 'Proposal', ext: 'PDF', at: 'desk' }, { name: 'Site photo', ext: 'JPG', at: 'desk' }], batt: 62, plug: false, pods: true,
+      undos: [{ id: 1, name: 'Invoice 208', ext: 'PDF', kind: 'Moved', ago: '4 min ago' }, { id: 2, name: 'Stickies', kind: 'Quit', ago: '12 min ago' }, { id: 3, name: 'Kitchen plan', ext: 'PNG', kind: 'Trashed', ago: '1 hr ago' }],
       clips: [{ text: '1420 Ridgeline Road, Suite 200', pin: true }, { text: 'Thanks, Thursday at 2 works for me.' }, { text: '#1C405F' }, { text: 'Order 48213' }] };
   }
   componentDidMount() { this.tick = setInterval(() => { if (this.state.playing) this.setState((s) => ({ pos: s.pos >= 200 ? 0 : s.pos + 1 })); }, 1000); }
-  componentWillUnmount() { clearInterval(this.tick); clearTimeout(this.t); clearTimeout(this.g); }
+  componentWillUnmount() { clearInterval(this.tick); clearTimeout(this.hov); removeEventListener('mouseup', this.up); clearTimeout(this.t); clearTimeout(this.g); }
   show(note, glow) {
     clearTimeout(this.t); clearTimeout(this.g);
     this.setState({ view: 'note', note, glow: glow && this.state.on.glow ? '1' : '', color: glow || this.state.color });
     if (glow) this.g = setTimeout(() => this.setState({ glow: '' }), 2600);
     if (!note.stay) this.t = setTimeout(() => this.setState({ view: 'rest' }), 6000);
   }
-  go(page) { clearTimeout(this.t); this.setState({ view: page, page, q: '' }); }
+  go(page) { clearTimeout(this.t); clearTimeout(this.hov); this.setState((s) => ({ view: page, page, q: '', pad: this.over && !['rest', 'note'].includes(s.view) ? this.tall : 0 })); }
+  enter() {
+    this.over = true; clearTimeout(this.hov); if (this.state.view !== 'rest') return;
+    this.hov = setTimeout(() => { if (this.over && this.state.view === 'rest' && this.state.on.hover) this.go(this.state.page); }, 90);
+  }
+  leave(e) {
+    this.over = false; clearTimeout(this.hov);
+    const shut = () => { this.hov = setTimeout(() => { if (!this.over && !['rest', 'note'].includes(this.state.view)) this.setState({ view: 'rest', pad: 0 }); }, 280); };
+    if (!e.buttons) return shut();
+    removeEventListener('mouseup', this.up); this.up = () => { if (!this.over) shut(); }; addEventListener('mouseup', this.up, { once: true });
+  }
   move(name, at) { this.setState((s) => ({ files: s.files.map((f) => f.name === name ? { ...f, at } : f) })); }
+  undone(id) { this.setState((s) => ({ undos: s.undos.filter((u) => u.id !== id) })); }
   renderVals() {
     const s = this.state, rest = () => { clearTimeout(this.t); this.setState({ view: 'rest' }); };
-    const songs = [['Cold Air', 'Northline', '#3f7ea6'], ['Long Way Up', 'Harbor Kids', '#c8643c'], ['Second Light', 'Mara Voss', '#6b7f4e']], len = 201;
+    const songs = [['Cold Air', 'Northline, Music', '#3f7ea6', '#8fd0f5'], ['The morning drive', 'Podcasts', '#c8643c', '#ffb08a'], ['Kitchen tour, part 2', 'Safari', '#6b7f4e', '#c2dba0']], len = 201;
     const clock = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
     const skip = (d) => () => this.setState({ song: (s.song + d + 3) % 3, pos: 0 });
-    const pages = [['music', 'Now playing', 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'], ['shelf', 'File shelf', 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'], ['clip', 'Clipboard', 'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'], ['set', 'Settings', 'M20 7h-9M14 17H5M20 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM10 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0z']];
+    const pages = [['music', 'Playing', 'M12 21.500a9.500 9.500 0 1 0 0-19 9.500 9.500 0 0 0 0 19zM10 8.300v7.400l6-3.700z'], ['clip', 'Clipboard', 'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'], ['undo', 'Undo', 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'], ['batt', 'Battery', 'M5 7h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM22 11v2M6 11v2M10 11v2'], ['set', 'Settings', 'M20 7h-9M14 17H5M20 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM10 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0z']];
     const on = s.on, hide = s.sharing && on.share;
     const all = {
-      General: [['login', 'Open at login'], ['display', 'Show the island on', ['Automatic', 'Built-in display', 'Main display']], ['full', 'Stay visible over full-screen apps'], ['haptic', 'Trackpad feedback'], ['update', 'Update automatically']],
-      Island: [['hover', 'Open when the pointer rests on it'], ['swipe', 'Two-finger swipes'], ['peek', 'Peek when a new song starts'], ['clock', 'Show the time when idle']],
-      Alerts: [['battery', 'Charging and low battery'], ['airpods', 'AirPods and other devices'], ['iphone', 'iPhone alarms and live activities'], ['glow', 'Screen glow'], ['sweep', 'Clear the shelf after an hour']],
-      Clipboard: [['clips', 'Keep clipboard history'], ['keep', 'Keep it for', ['24 hours', '7 days']], ['lock', 'Lock with Touch ID'], ['undo', 'Remember closed and moved items']],
-      Privacy: [['share', 'Hide titles while my screen is shared'], ['mirror', 'Hide titles while I present'], ['camera', 'Hide titles while my camera is on']]
+      General: [['login', 'Open at login'], ['display', 'Show on', ['Automatic', 'Built-in display', 'Main display']], ['full', 'Show in full screen'], ['haptic', 'Trackpad feedback'], ['update', 'Update automatically']],
+      Island: [['hover', 'Open on hover'], ['swipe', 'Two-finger swipe'], ['peek', 'Peek when a new one plays'], ['clock', 'Show time when idle']],
+      Alerts: [['battery', 'Charging and low battery'], ['airpods', 'AirPods and devices'], ['iphone', 'iPhone alarms and activities'], ['glow', 'Screen glow']],
+      History: [['clips', 'Clipboard history'], ['undo', 'Undo history'], ['keep', 'Keep for', ['24 hours', '7 days']], ['lock', 'Lock with Touch ID']],
+      Privacy: [['share', 'Hide titles when sharing'], ['mirror', 'Hide titles when presenting'], ['camera', 'Hide titles on camera']]
     };
     const n = s.note || {}, isPage = !['rest', 'note'].includes(s.view);
     const found = s.clips.map((c, i) => ({ ...c, i })).filter((c) => c.text.toLowerCase().includes(s.q.toLowerCase())).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0));
     const rows = hide || !on.clips ? 1 : Math.max(1, Math.min(4, found.length));
-    const size = { rest: [s.ride ? '254px' : s.playing ? '246px' : on.clock ? '290px' : '190px', 34, '10px'], music: ['300px', 136 + 36], shelf: ['300px', 130], clip: ['300px', 106 + 28 * rows], set: ['300px', 98 + 28 * all[s.group].length], note: n.icon ? ['274px', 34, '10px'] : ['300px', 76] }[s.view];
-    const trash = () => { const f = s.files.find((x) => x.at === 'desk') || s.files[0]; this.move(f.name, 'trash'); this.show({ title: f.name + ' deleted', a: 'Put Back', act: () => { this.move(f.name, 'desk'); rest(); } }); };
+    const size = { rest: [s.ride ? '262px' : s.playing ? '256px' : on.clock ? '290px' : '190px', 34, '11px'], music: ['300px', 212, '25px'], batt: ['300px', 242, '25px'], undo: ['300px', 88 + 42 * (hide || !on.undo ? 1 : Math.max(1, Math.min(4, s.undos.length))), '25px'], clip: ['300px', 122 + 31 * rows, '25px'], set: ['300px', 122 + 32 * all[s.group].length, '25px'], note: ['316px', 82, '25px'] }[s.view];
+    this.tall = size[1];
+    const walls = [['#8fd0ff', '#2b6cf0', '#bfe6ff', '#3f7dff', '#6fb4ff', '#1b2f9e', '#0b1c38'], ['#ffd9b0', '#f2895c', '#ffb98a', '#d9507a', '#ff9d76', '#6a3aa8', '#3a1a20'], ['#f4f6f8', '#dfe5ea', '#ffffff', '#cfd8df', '#eef2f5', '#b8c5cf', '#1d1d1f'], ['#1b2a3d', '#0b1320', '#28506b', '#122238', '#1c405f', '#0a1626', '#ffffff']][s.wall];
+    const back = (u) => { this.undone(u.id); if (u.file) this.move(u.file, 'desk'); };
+    const past = (u) => { const n = { id: Date.now(), ago: 'Just now', ...u }; if (on.undo) this.setState((p) => ({ undos: [n, ...p.undos] })); return n; };
+    const trash = () => { const f = s.files.find((x) => x.at === 'desk'); if (!f) return this.go('undo'); const u = past({ name: f.name, ext: f.ext, kind: 'Trashed', file: f.name }); this.move(f.name, 'trash'); this.show({ title: hide ? 'File' : f.name, sub: 'Moved to Trash', icon: 'M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2', a: 'Put Back', act: () => { back(u); rest(); } }); };
+    const ring = (name, level, bolt) => ({ name, text: level + '%', bolt, dash: level + ' 100', color: level <= 20 && !bolt ? '#ff453a' : '#30d158', label: name + ', ' + level + ' percent' + (bolt ? ', charging' : '') });
     return {
-      w: size[0], h: size[1] + 'px', r: size[2] || '18px', ...{ music: { earL: clock(s.pos), earR: clock(len) }, shelf: { earL: 'Shelf', earR: s.files.filter((f) => f.at === 'shelf').length }, clip: { earL: 'Copied' }, set: { earL: 'Settings' } }[s.view], isRest: s.view === 'rest', isMusic: s.view === 'music', isShelf: s.view === 'shelf', isClip: s.view === 'clip', isSet: s.view === 'set', isNote: s.view === 'note', isPage, open: s.view !== 'rest',
+      w: size[0], h: size[1] + 'px', r: size[2] || '18px', pad: s.pad + 'px', enter: () => this.enter(), leave: (e) => this.leave(e), inside: () => { if (s.pad) this.setState({ pad: 0 }); }, noteTint: s.view === 'note' ? 'note' : '', blackOn: s.view === 'rest' ? 1 : 0, glassOn: s.view === 'rest' ? 0 : 1, sky1: walls[0], sky2: walls[1], wa1: walls[2], wa2: walls[3], wb1: walls[4], wb2: walls[5], menuInk: walls[6], nextWall: () => this.setState({ wall: (s.wall + 1) % 4 }), waveRun: s.playing ? 'running' : 'paused', left: '-' + clock(len - s.pos), artLight: songs[s.song][3], isRest: s.view === 'rest', isMusic: s.view === 'music', isBatt: s.view === 'batt', isUndo: s.view === 'undo', isClip: s.view === 'clip', isSet: s.view === 'set', isNote: s.view === 'note', isPage, open: s.view !== 'rest',
       restRide: s.ride, restMusic: s.playing && !s.ride, restClock: on.clock && !s.playing && !s.ride, openBest: () => this.go(s.page), close: rest, closeNote: rest,
       menuRight: s.sharing ? 'Sharing screen   10:22' : '10:22', glow: s.color, glowOn: s.glow ? 1 : 0,
-      art: songs[s.song][2], song: hide ? 'Music' : songs[s.song][0], artist: hide ? 'Title hidden' : songs[s.song][1], len, pos: s.pos, now: clock(s.pos), total: clock(len), posPct: (s.pos / len * 100) + '%', scrub: (e) => this.setState({ pos: +e.target.value }),
-      vol: s.vol, volPct: s.vol + '%', setVol: (e) => this.setState({ vol: +e.target.value }), prev: skip(-1), next: skip(1), play: () => this.setState({ playing: !s.playing }), playLabel: s.playing ? 'Pause' : 'Play', playPath: s.playing ? 'M7 5h2v14H7zM15 5h2v14h-2z' : 'M6 3l14 9-14 9z',
-      desk: s.files.filter((f) => f.at === 'desk').map((f) => ({ ...f, parkLabel: 'Park ' + f.name + ' on the shelf', park: () => { this.move(f.name, 'shelf'); this.go('shelf'); }, drag: (e) => { this.held = f.name; e.dataTransfer.setData('text/plain', f.name); } })),
-      shelf: s.files.filter((f) => f.at === 'shelf').map((f) => ({ ...f, takeLabel: 'Take ' + f.name + ' off the shelf', take: () => this.move(f.name, 'desk') })), shelfEmpty: !s.files.some((f) => f.at === 'shelf'),
-      over: (e) => { if (!this.held) return; e.preventDefault(); if (s.view !== 'shelf') this.go('shelf'); }, drop: (e) => { e.preventDefault(); if (this.held) this.move(this.held, 'shelf'); this.held = null; },
+      art: songs[s.song][2], song: hide ? 'Playing' : songs[s.song][0], artist: hide ? 'Title hidden' : songs[s.song][1], len, pos: s.pos, now: clock(s.pos), total: clock(len), posPct: (s.pos / len * 100) + '%', scrub: (e) => this.setState({ pos: +e.target.value }),
+      vol: s.vol, volPct: s.vol + '%', setVol: (e) => this.setState({ vol: +e.target.value }), prev: skip(-1), next: skip(1), play: () => this.setState({ playing: !s.playing }), playLabel: s.playing ? 'Pause' : 'Play', playPath: s.playing ? 'M7 5.5h2.4v13H7zM14.6 5.5H17v13h-2.400z' : 'M7 4.800 19 12 7 19.200z',
+      desk: s.files.filter((f) => f.at === 'desk'),
+      rings: [ring('MacBook', s.batt, s.plug), ...(s.pods ? [ring('Left', 90), ring('Right', 85), ring('Case', 60)] : [])], power: s.plug ? 'Charging' : s.batt <= 20 ? 'Low battery' : 'On battery', pair: () => this.setState({ pods: !s.pods }), pairText: s.pods ? 'Disconnect' : 'Connect',
+      undos: (hide || !on.undo ? [] : s.undos).map((u) => ({ name: u.name, ext: u.ext, app: !u.ext, tile: u.ext ? '#fff' : '#ffd60a', ink: '#6e6e73', what: u.kind + ', ' + u.ago, verb: u.ext ? 'Put Back' : 'Reopen', label: (u.ext ? 'Put back ' : 'Reopen ') + u.name, back: () => back(u) })), noUndos: hide || !on.undo || !s.undos.length, noUndoText: !on.undo ? 'Undo history is off.' : hide ? 'Hidden while you share your screen.' : 'Nothing to undo.',
       q: s.q, search: (e) => this.setState({ q: e.target.value }), noClips: hide || !on.clips || !found.length, noClipText: !on.clips ? 'Clipboard history is off.' : hide ? 'Hidden while you share your screen.' : 'Nothing copied matches that.',
-      clips: (hide || !on.clips ? [] : found).map((c) => ({ text: c.text, fill: c.pin ? '#a9cdea' : 'none', stroke: c.pin ? '#a9cdea' : '#8f877b', pinLabel: c.pin ? 'Unpin' : 'Pin', pin: () => this.setState({ clips: s.clips.map((x, i) => i === c.i ? { ...x, pin: !x.pin } : x) }), paste: () => this.show({ title: 'Pasted', big: 'Pasted', icon: 'M20 6 9 17l-5-5' }) })),
-      tabs: pages.map(([id, name, icon]) => ({ name, icon, on: s.view === id, color: s.view === id ? '#ffffff' : '#8f877b', go: () => this.go(id) })),
-      groups: Object.keys(all).map((name) => ({ name, on: name === s.group, color: name === s.group ? '#faf8f5' : '#8f877b', go: () => this.setState({ group: name }) })),
-      settings: all[s.group].map(([id, name, picks]) => ({ name, value: on[id], isPick: !!picks, isSwitch: !picks, pickLabel: name + ', ' + on[id], side: on[id] ? 'flex-end' : 'flex-start', bg: on[id] ? '#a9cdea' : '#45403a', knob: on[id] ? '#0b1f30' : '#b8b0a4',
+      clips: (hide || !on.clips ? [] : found).map((c) => ({ text: c.text, fill: c.pin ? '#ffd60a' : 'none', stroke: c.pin ? '#ffd60a' : 'rgba(255,255,255,.72)', pinLabel: c.pin ? 'Unpin' : 'Pin', pin: () => this.setState({ clips: s.clips.map((x, i) => i === c.i ? { ...x, pin: !x.pin } : x) }), paste: () => this.show({ title: 'Pasted', sub: hide ? 'Copied item' : c.text, icon: 'M20 6 9 17l-5-5' }) })),
+      tabs: pages.map(([id, name, icon]) => ({ name, icon, on: s.view === id, go: () => this.go(id) })),
+      groups: Object.keys(all).map((name) => ({ name, on: name === s.group, go: () => this.setState({ group: name }) })),
+      settings: all[s.group].map(([id, name, picks]) => ({ name, value: on[id], isPick: !!picks, isSwitch: !picks, pickLabel: name + ', ' + on[id], side: on[id] ? '12px' : '0px', bg: on[id] ? '#30d158' : 'rgba(255,255,255,.24)',
         flip: () => this.setState({ on: { ...on, [id]: picks ? picks[(picks.indexOf(on[id]) + 1) % picks.length] : !on[id] } }) })),
-      noteTitle: n.title, noteSub: n.sub, noteIcon: n.icon, noteRow: !n.icon, noteA: n.a, noteB: n.b, noteBig: n.big, noteColor: n.color || '#fff', noteAct: n.act || rest,
+      noteTitle: n.title, noteSub: n.sub, noteIcon: n.icon, noteFill: n.color || 'rgba(255,255,255,.2)', noteBtn: n.warm ? '#ff9f0a' : '#ffffff', noteBtnInk: '#000000', noteA: n.a, noteB: n.b, noteBig: n.big, noteAct: n.act || rest,
       events: [
-        ['Plug in', () => this.show({ title: 'Charging', big: '62%', icon: 'M15 7h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2M6 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1M11 7l-3 5h4l-3 5M22 13v-2', color: '#a9cdea' }, '#a9cdea')],
-        ['Low battery', () => this.show({ title: 'Low battery', big: '10%', color: '#ff9a6b', icon: 'M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM22 11v2M6 11v2' }, '#ff7a45')],
-        ['AirPods connect', () => this.show({ title: 'AirPods', sub: 'L 90  R 85  Case 60' })],
-        ['iPhone alarm', () => this.show({ title: 'Alarm 10:22', a: 'Stop', b: 'Snooze', stay: true })],
-        [s.ride ? 'End iPhone ride' : 'iPhone ride', () => { if (s.ride) { this.setState({ ride: false }); rest(); } else { this.setState({ ride: true }); this.show({ title: 'Your ride', sub: '4 min away' }); } }],
+        ['Plug in', () => { this.setState({ plug: true, batt: 62 }); this.show({ title: 'Charging', sub: 'Plugged in', big: '62%', icon: 'M15 7h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2M6 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1M11 7l-3 5h4l-3 5M22 13v-2', color: '#248a3d' }, '#30d158'); }],
+        ['Low battery', () => { this.setState({ plug: false, batt: 10 }); this.show({ title: 'Low battery', sub: 'Plug in soon', big: '10%', color: '#d70015', icon: 'M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM22 11v2M6 11v2' }, '#ff453a'); }],
+        ['AirPods connect', () => { this.setState({ pods: true }); this.show({ title: 'AirPods', sub: 'L 90%   R 85%   Case 60%', color: '#248a3d', icon: 'M9 12v7a2 2 0 0 1-4 0v-4M5 15a5 5 0 1 1 4-5v2M15 12v7a2 2 0 0 0 4 0v-4M19 15a5 5 0 1 0-4-5v2' }); }],
+        ['iPhone alarm', () => this.show({ title: 'Alarm', sub: '10:22', warm: true, color: '#c25e00', icon: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5 3 2 6M19 3l3 3', a: 'Stop', b: 'Snooze', stay: true })],
+        [s.ride ? 'End iPhone ride' : 'iPhone ride', () => { if (s.ride) { this.setState({ ride: false }); rest(); } else { this.setState({ ride: true }); this.show({ title: '4 min away', sub: 'Your ride', icon: 'M5 11l1.500-4.500A2 2 0 0 1 8.400 5h7.200a2 2 0 0 1 1.900 1.500L19 11M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4zM5 17v2M19 17v2M7 14h.010M17 14h.010' }); } }],
         ['Delete a file', trash],
-        ['Quit an app', () => this.show({ title: 'Notes closed', a: 'Reopen', act: () => this.show({ title: 'Notes is open again' }) })],
-        [s.sharing ? 'Stop sharing' : 'Share my screen', () => { this.setState({ sharing: !s.sharing }); this.show(s.sharing ? { title: 'Titles showing again' } : { title: 'Titles hidden while sharing' }); }]
+        ['Quit an app', () => { const u = past({ name: 'Notes', kind: 'Quit' }); this.show({ title: 'Notes', sub: 'Closed just now', icon: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', a: 'Reopen', act: () => { back(u); this.show({ title: 'Notes', sub: 'Open again', color: '#248a3d', icon: 'M20 6 9 17l-5-5' }); } }); }],
+        [s.sharing ? 'Stop sharing' : 'Share my screen', () => { this.setState({ sharing: !s.sharing }); this.show(s.sharing ? { title: 'Titles showing', sub: 'You stopped sharing', icon: 'M20 6 9 17l-5-5' } : { title: 'Titles hidden', sub: 'While you share your screen', icon: 'M10.7 5.100A10 10 0 0 1 22 12a11 11 0 0 1-1.700 2.700M6.600 6.600A11 11 0 0 0 2 12a10.500 10.500 0 0 0 15.400 5.400M3 3l18 18M9.900 9.900a3 3 0 0 0 4.200 4.200' }); }]
       ].map(([name, go], i) => {
-        const [id, group] = [['battery', 'Alerts'], ['battery', 'Alerts'], ['airpods', 'Alerts'], ['iphone', 'Alerts'], ['iphone', 'Alerts'], ['undo', 'Clipboard'], ['undo', 'Clipboard'], ['share', 'Privacy']][i];
+        const [id, group] = [['battery', 'Alerts'], ['battery', 'Alerts'], ['airpods', 'Alerts'], ['iphone', 'Alerts'], ['iphone', 'Alerts'], ['undo', 'History'], ['undo', 'History'], ['share', 'Privacy']][i];
         return on[id] || s.sharing && id === 'share' || s.ride && i === 4 ? { name, go } : { name: name + ' (off)', go: () => { this.setState({ group }); this.go('set'); } };
       })
     };
