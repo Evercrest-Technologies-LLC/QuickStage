@@ -8,7 +8,7 @@ final class Prefs {
     static let shared = Prefs()
 
     var display = Prefs.text("display", "Automatic") { didSet { save(display, "display"); IslandController.shared?.layout() } }
-    var fullScreen = Prefs.flag("fullScreen", false) { didSet { save(fullScreen, "fullScreen"); IslandController.shared?.applyBehavior() } }
+    var fullScreen = Prefs.flag("fullScreen", false) { didSet { save(fullScreen, "fullScreen"); IslandController.shared?.updateVisible() } }
     var haptic = Prefs.flag("haptic", true) { didSet { save(haptic, "haptic") } }
     var updates = Prefs.flag("updates", true) { didSet { save(updates, "updates"); if updates { Updater.shared.check() } } }
 

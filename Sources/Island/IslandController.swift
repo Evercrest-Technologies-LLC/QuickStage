@@ -28,7 +28,7 @@ final class IslandHost: NSHostingView<IslandView> {
 final class IslandController {
     static var shared: IslandController?
 
-    static let openDelay = 0.09, closeDelay = 0.28
+    nonisolated static let openDelay = 0.09, closeDelay = 0.28
 
     let panel: IslandPanel
     private let host: IslandHost
@@ -70,7 +70,8 @@ final class IslandController {
         panel.title = AppInfo.name
         Self.shared = self
         host.onScroll = { [weak self] in self?.scrolled($0) }
-        applyBehavior()
+        // Set once and never changed: macOS ignores a switch between the full screen kinds on a window that is showing.
+        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
         layout()
         panel.orderFrontRegardless()
 
@@ -79,6 +80,11 @@ final class IslandController {
         monitors.append(NSEvent.addLocalMonitorForEvents(matching: moves) { e in MainActor.assumeIsolated { IslandController.shared?.pointerMoved() }; return e } as Any)
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { IslandController.shared?.layout() }
+        }
+        for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { IslandController.shared?.checkFullScreen() }
+            }
         }
         // The right-click menu reaches past the island, which must not close under it.
         NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { _ in
@@ -89,8 +95,42 @@ final class IslandController {
         }
     }
 
-    func applyBehavior() {
-        panel.collectionBehavior = Prefs.shared.fullScreen ? [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary] : [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
+    // MARK: Full screen
+
+    /// True while a full screen app fills the island's display.
+    var fullScreen = false { didSet { if fullScreen != oldValue { summoned = false; pointerMoved(); updateVisible() } } }
+    /// Set by reaching for the top edge, until the pointer goes back down.
+    private var summoned = false
+    private(set) var visible = true
+    private var checks: [DispatchWorkItem] = []
+
+    /// Out of sight in full screen, unless the setting keeps it there or something is open.
+    var concealed: Bool { fullScreen && !Prefs.shared.fullScreen && !summoned && state.mode == .closed }
+
+    /// Looks again as the full screen animation ends, because the news comes before it does.
+    func checkFullScreen() {
+        checks.forEach { $0.cancel() }
+        checks = [0, 0.4, 1.2].map { delay in
+            let work = DispatchWorkItem { MainActor.assumeIsolated { if let c = IslandController.shared { c.fullScreen = FullScreen.on(c.screen) } } }
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+            return work
+        }
+    }
+
+    func updateVisible() {
+        guard visible == concealed else { return }
+        visible = !concealed
+        if visible { panel.orderFrontRegardless() }
+        if Demo.on { NSLog("Island \(visible ? "visible" : "hidden"), \(state.mode), full screen \(fullScreen)") }
+        NSAnimationContext.runAnimationGroup { $0.duration = 0.16; panel.animator().alphaValue = visible ? 1 : 0 }
+    }
+
+    private func reach(_ p: NSPoint) {
+        guard fullScreen, !Prefs.shared.fullScreen, state.mode == .closed else { return }
+        let top = screen.frame.maxY
+        let across = (screen.frame.minX...screen.frame.maxX).contains(p.x) && p.y <= top + 1
+        if !summoned { summoned = across && p.y >= top - 2 && !pressed() } else if !across || p.y < top - state.bar - 6 { summoned = false }
+        updateVisible()
     }
 
     // MARK: Place
@@ -104,6 +144,8 @@ final class IslandController {
         case "Main display": screen = first
         default: screen = screens.first { $0.safeAreaInsets.top > 0 } ?? first
         }
+        // Another display can have its own full screen app.
+        checkFullScreen()
         var center = screen.frame.midX
         if screen.safeAreaInsets.top > 0, let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
             state.notchWidth = max(120, right.minX - left.maxX)
@@ -128,8 +170,9 @@ final class IslandController {
 
     func pointerMoved() {
         let p = pointer()
+        reach(p)
         if outline(state.size).contains(p) { held = nil }
-        let now = outline(state.size).contains(p) || held.map { outline($0).contains(p) } == true
+        let now = !concealed && (outline(state.size).contains(p) || held.map { outline($0).contains(p) } == true)
         // A drag that began on a slider keeps the island open until it is let go.
         if !now, inside, pressed() { return }
         if now != inside { inside = now; now ? entered() : left() }

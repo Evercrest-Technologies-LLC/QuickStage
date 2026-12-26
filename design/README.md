@@ -7,6 +7,7 @@ The rules the app is held to. Apple's look comes first, following Apple's guidan
 - Resting the pointer on the closed island for 90ms opens the last page. A quick pass does not.
 - It closes 280ms after the pointer leaves, however it was opened. A drag on a slider holds it open until release.
 - Switching to a shorter page does not count as leaving.
+- In full screen it is hidden, and reaching the very top of the screen brings it out. A setting keeps it there instead. Only an alarm comes out by itself.
 - Alerts leave by themselves: 2.6 seconds for a copy, 6 for the rest. An alarm stays until it is answered.
 - Copying shows an alert that fits what was copied. It never opens the Clipboard page.
 - Clicking an older copy makes it the next paste. It adds no new entry and keeps its time and place in the list. The next copy takes over.

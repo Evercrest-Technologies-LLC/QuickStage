@@ -24,6 +24,8 @@ jobs:
           killall cfprefsd || true
       - run: scripts/shots.sh
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+      - run: scripts/full-screen.sh
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
       - name: Check it opens and stays open
         run: |
           source app.env
@@ -31,6 +33,8 @@ jobs:
           sleep 6
           pgrep -x "$APP_NAME"
           pkill -x "$APP_NAME"
+      - run: scripts/update.sh
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:
