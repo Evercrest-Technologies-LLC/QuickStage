@@ -74,7 +74,6 @@ final class IslandController {
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
         layout()
         panel.orderFrontRegardless()
-        checkFullScreen()
 
         let moves: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .leftMouseUp]
         monitors.append(NSEvent.addGlobalMonitorForEvents(matching: moves) { _ in MainActor.assumeIsolated { IslandController.shared?.pointerMoved() } } as Any)
@@ -145,6 +144,8 @@ final class IslandController {
         case "Main display": screen = first
         default: screen = screens.first { $0.safeAreaInsets.top > 0 } ?? first
         }
+        // Another display can have its own full screen app.
+        checkFullScreen()
         var center = screen.frame.midX
         if screen.safeAreaInsets.top > 0, let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
             state.notchWidth = max(120, right.minX - left.maxX)

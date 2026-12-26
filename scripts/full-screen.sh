@@ -18,7 +18,7 @@ for setting in true false; do
   sleep 5
   screencapture -x "build/shots/full-$setting-1.png"
   if [ $setting = true ]; then
-    expect "on, it never hides" ""
+    if [ -z "$(last)" ]; then echo "ok   on, it never hides"; else echo "FAIL on: $(last)"; bad=1; fi
   else
     expect "off, it hides" "hidden"
     build/full-screen move 0.2 0; sleep 1; screencapture -x "build/shots/full-$setting-2.png"
