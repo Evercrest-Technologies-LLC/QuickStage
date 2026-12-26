@@ -26,6 +26,7 @@ jobs:
           pgrep -x "$APP_NAME"
           pkill -x "$APP_NAME"
       - run: scripts/shots.sh
+        if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:

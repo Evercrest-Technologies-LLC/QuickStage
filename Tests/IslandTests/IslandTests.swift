@@ -9,6 +9,7 @@ final class ClipboardTests: XCTestCase {
         board.clearContents()
         return (board, ClipboardHistory(board: board, saves: false))
     }
+    override func tearDown() async throws { IslandState.shared.close() }
     private func copy(_ text: String, _ board: NSPasteboard, _ h: ClipboardHistory) { board.clearContents(); board.setString(text, forType: .string); h.look() }
 
     func testClickingAnOldCopyOnlyMakesItTheNextPaste() throws {
@@ -124,6 +125,7 @@ final class HoverTests: XCTestCase {
         let top = NSPoint(x: c.panel.frame.midX, y: c.panel.frame.maxY - 2), away = NSPoint(x: top.x, y: top.y - 420)
         func go(_ p: NSPoint) { at = p; c.pointerMoved() }
 
+        s.close(); s.page = .playing
         go(top); wait(0.03); go(away); wait(0.3)
         XCTAssertEqual(s.mode, .closed, "a quick pass does not open it")
         go(top); wait(0.25)
