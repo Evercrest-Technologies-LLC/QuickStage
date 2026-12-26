@@ -28,7 +28,7 @@ final class IslandHost: NSHostingView<IslandView> {
 final class IslandController {
     static var shared: IslandController?
 
-    static let openDelay = 0.09, closeDelay = 0.28
+    nonisolated static let openDelay = 0.09, closeDelay = 0.28
 
     let panel: IslandPanel
     private let host: IslandHost
