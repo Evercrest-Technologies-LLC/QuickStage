@@ -21,7 +21,7 @@ enum Demo {
     static let airpods = Device(id: "demo", name: "AirPods Pro", connected: true, isAudio: true, left: 90, right: 85, box: 60)
 
     static func fill(_ m: Media) { if !["closed", "clock"].contains(scene) { m.demo("Cold Air", "Northline", "Music", art, at: 74, of: 201) } }
-    static func fill(_ b: Batteries) { b.demo(level: 62, devices: [airpods]) }
+    static func fill(_ b: Batteries) { b.demo(level: scene == "alert-low" ? 10 : 62, devices: [airpods]) }
 
     private static var art: NSImage {
         NSImage(size: NSSize(width: 128, height: 128), flipped: false) { r in
@@ -34,6 +34,7 @@ enum Demo {
 
     static func play() {
         showWall()
+        NSLog("Transparency \(!NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency), motion \(!NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)")
         let state = IslandState.shared
         switch scene ?? "" {
         case "clock": Prefs.shared.clock = true

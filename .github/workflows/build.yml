@@ -18,13 +18,11 @@ jobs:
           persist-credentials: false
       - run: scripts/build.sh
       - run: swift test
-      - name: Check it opens and stays open
+      - name: Turn transparency and motion on
         run: |
-          source app.env
-          open "build/$APP_NAME.app"
-          sleep 6
-          pgrep -x "$APP_NAME"
-          pkill -x "$APP_NAME"
+          defaults read com.apple.universalaccess || true
+          for k in reduceTransparency reduceMotion; do defaults write com.apple.universalaccess $k -bool false || sudo defaults write com.apple.universalaccess $k -bool false || true; done
+          killall cfprefsd || true
       - run: scripts/shots.sh
         if: ${{ !cancelled() }}
       - name: Picture sheets
@@ -32,6 +30,13 @@ jobs:
         run: |
           swift scripts/sheet.swift
           for f in build/sheets/*.jpg; do echo "SHEET $f"; base64 -i "$f" | fold -w 4000 | sed 's/^/B64 /'; done
+      - name: Check it opens and stays open
+        run: |
+          source app.env
+          open "build/$APP_NAME.app"
+          sleep 6
+          pgrep -x "$APP_NAME"
+          pkill -x "$APP_NAME"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
