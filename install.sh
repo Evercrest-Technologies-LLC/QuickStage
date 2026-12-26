@@ -1,12 +1,12 @@
 #!/bin/bash
 # Installs or updates QuickStage:
-#   curl -fsSL https://raw.githubusercontent.com/Evercrest-Technologies-LLC/Evercrest-Island/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Evercrest-Technologies-LLC/QuickStage/main/install.sh | bash
 # It downloads the newest release from GitHub, puts the app in Applications and opens it.
 # To remove it later, quit the app and drag it to the Trash.
 set -euo pipefail
 
 main() {
-  local name="QuickStage" repo="${QUICKSTAGE_REPO:-Evercrest-Technologies-LLC/Evercrest-Island}" folder="/Applications" work
+  local name="QuickStage" repo="${QUICKSTAGE_REPO:-Evercrest-Technologies-LLC/QuickStage}" folder="/Applications" work
   fail() { echo "$1" >&2; exit 1; }
 
   [ "$(uname)" = "Darwin" ] || fail "$name is a Mac app."
